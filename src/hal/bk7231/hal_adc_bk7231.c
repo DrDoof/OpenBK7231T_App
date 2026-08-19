@@ -159,6 +159,7 @@ int HAL_ADC_Read(int pinNumber)
     UINT32 ret;
     int result;
 	int channel;
+	int i, sum;
 
 	channel = gpioToAdc(pinNumber);
 
@@ -179,8 +180,12 @@ int HAL_ADC_Read(int pinNumber)
     ret = 1000; // 1s
     result = rtos_get_semaphore(&tmp_single_semaphore, ret);
     if(result == kNoErr) {
-        return tmp_single_desc.pData[0];
-    } 
+		sum = 0;
+		for(i = 1; i < ADC_TEMP_BUFFER_SIZE; i++) {
+			sum += tmp_single_desc.pData[i];
+		}
+		return sum / (ADC_TEMP_BUFFER_SIZE - 1);
+	}
     return -3;
 }
 
